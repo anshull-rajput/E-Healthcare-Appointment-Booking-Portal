@@ -1,0 +1,10 @@
+<?php
+require 'config.php'; require_login();
+$id=(int)($_GET['doctor_id']??$_POST['doctor_id']??0); $q=$pdo->prepare('SELECT * FROM doctors WHERE id=?'); $q->execute([$id]); $doctor=$q->fetch(); if(!$doctor){http_response_code(404);exit('Doctor not found.');}
+$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$date=$_POST['appointment_date']??'';$time=$_POST['appointment_time']??'';$reason=trim($_POST['reason']??'');
+ if($date<date('Y-m-d')) $error='Please choose today or a future date.';
+ elseif(!preg_match('/^(09|10|11|12|13|14|15|16):00$/',$time)) $error='Choose an available hourly slot between 09:00 and 16:00.';
+ else {try{$q=$pdo->prepare('INSERT INTO appointments(user_id,doctor_id,appointment_date,appointment_time,reason) VALUES(?,?,?,?,?)');$q->execute([$_SESSION['user_id'],$id,$date,$time,$reason]);header('Location: appointments.php?booked=1');exit;}catch(PDOException $ex){$error='That doctor slot is already booked. Please choose another time.';}}
+}
+?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Book Appointment</title><link rel="stylesheet" href="assets/style.css"></head><body><header><a class="brand" href="index.php">E-Healthcare</a><nav><a href="doctors.php">Doctors</a><a href="appointments.php">My Appointments</a></nav></header><main class="form-wrap"><h1>Book appointment</h1><p><b><?=e($doctor['name'])?></b> · <?=e($doctor['specialization'])?></p><?php if($error): ?><p class="error"><?=e($error)?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><input type="hidden" name="doctor_id" value="<?=$id?>"><label>Date</label><input type="date" name="appointment_date" min="<?=date('Y-m-d')?>" required><label>Time</label><select name="appointment_time" required><?php foreach(['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'] as $t): ?><option value="<?=$t?>"><?=$t?></option><?php endforeach; ?></select><label>Reason (optional)</label><textarea name="reason" maxlength="500"></textarea><button class="button">Confirm booking</button></form></main></body></html>
