@@ -1,0 +1,6 @@
+<?php require 'config.php'; ?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E-Healthcare Appointment Portal</title><link rel="stylesheet" href="assets/style.css"></head><body>
+<header><a class="brand" href="index.php">E-Healthcare</a><nav><a href="doctors.php">Find Doctors</a><?php if(!empty($_SESSION['user_id'])): ?><a href="appointments.php">My Appointments</a><a href="logout.php">Logout</a><?php else: ?><a href="login.php">Login</a><a href="register.php">Register</a><?php endif; ?></nav></header>
+<main class="hero"><p class="eyebrow">YOUR HEALTH, OUR PRIORITY</p><h1>Book healthcare appointments<br>with ease.</h1><p>Find doctors, explore specializations and manage your appointments in one place.</p><a class="button" href="doctors.php">Explore Doctors</a></main>
+<section class="features"><article><h3>Find Doctors</h3><p>Search doctors by name or specialization.</p></article><article><h3>Book Appointments</h3><p>Choose a convenient date and time slot.</p></article><article><h3>Manage Visits</h3><p>View or cancel your booked appointments.</p></article></section>
+<footer>© <?php echo date('Y'); ?> E-Healthcare Appointment Booking Portal · Academic Mini Project</footer></body></html>
