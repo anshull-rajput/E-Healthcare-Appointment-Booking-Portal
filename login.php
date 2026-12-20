@@ -1,0 +1,6 @@
+<?php
+require 'config.php'; $error='';
+if ($_SERVER['REQUEST_METHOD']==='POST') { verify_csrf(); $q=$pdo->prepare('SELECT * FROM users WHERE email=?'); $q->execute([trim($_POST['email']??'')]); $u=$q->fetch();
+ if($u && password_verify($_POST['password']??'',$u['password'])) { session_regenerate_id(true); $_SESSION['user_id']=$u['id']; $_SESSION['user_name']=$u['name']; $_SESSION['role']=$u['role']; header('Location: doctors.php'); exit; } $error='Incorrect email or password.';
+}
+?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login</title><link rel="stylesheet" href="assets/style.css"></head><body><header><a class="brand" href="index.php">E-Healthcare</a><nav><a href="register.php">Register</a></nav></header><main class="form-wrap"><h1>Patient login</h1><?php if(isset($_GET['registered'])): ?><p class="success">Registration complete. Please log in.</p><?php endif; ?><?php if($error): ?><p class="error"><?=e($error)?></p><?php endif; ?><form method="post"><input type="hidden" name="csrf" value="<?=e(csrf_token())?>"><label>Email</label><input type="email" name="email" required><label>Password</label><input type="password" name="password" required><button class="button">Login</button></form><p>New patient? <a href="register.php">Create an account</a></p></main></body></html>
