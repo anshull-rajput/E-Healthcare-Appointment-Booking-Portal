@@ -1,0 +1,7 @@
+<?php
+require 'config.php';
+$term=trim($_GET['q']??'');
+$sql='SELECT * FROM doctors'; $params=[];
+if($term!==''){ $sql.=' WHERE name LIKE ? OR specialization LIKE ?'; $params=['%'.$term.'%','%'.$term.'%']; }
+$sql.=' ORDER BY name'; $q=$pdo->prepare($sql); $q->execute($params); $doctors=$q->fetchAll();
+?><!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find Doctors</title><link rel="stylesheet" href="assets/style.css"></head><body><header><a class="brand" href="index.php">E-Healthcare</a><nav><a href="appointments.php">My Appointments</a><?php if(!empty($_SESSION['user_id'])): ?><a href="logout.php">Logout</a><?php else: ?><a href="login.php">Login</a><?php endif; ?></nav></header><main class="container"><h1>Find a doctor</h1><form class="search" method="get"><input name="q" value="<?=e($term)?>" placeholder="Doctor name or specialization"><button class="button">Search</button></form><div class="cards"><?php foreach($doctors as $d): ?><article class="doctor"><h2><?=e($d['name'])?></h2><p class="eyebrow"><?=e($d['specialization'])?></p><p><?=e($d['qualification']??'')?></p><p><?= (int)$d['experience_years'] ?> years experience · ₹<?=e((string)$d['consultation_fee'])?></p><p>Available: <?=e($d['available_days']??'')?></p><a class="button" href="book.php?doctor_id=<?=(int)$d['id']?>">Book appointment</a></article><?php endforeach; ?></div><?php if(!$doctors): ?><p>No doctors found.</p><?php endif; ?></main></body></html>
